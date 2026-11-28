@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Rose &amp; Crumb{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('index') }}">← All tables</a></p>
+<div class="list-head">
+  <h1>{{ title }} <small>({{ total }})</small></h1>
+  <a href="{{ url_for('create_row', table=table) }}" class="button">+ Add record</a>
+</div>
+
+{% if table_rows %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      {% for col in cols %}<th>{{ col[0]|replace('_', ' ')|capitalize }}</th>{% endfor %}
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row_id, cells in table_rows %}
+    <tr>
+      <td>{{ row_id }}</td>
+      {% for cell in cells %}<td>{{ cell }}</td>{% endfor %}
+      <td class="actions">
+        <a href="{{ url_for('edit_row', table=table, row_id=row_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_row', table=table, row_id=row_id) }}"
+              onsubmit="return confirm('Delete this record?');">
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <p>No records yet. <a href="{{ url_for('create_row', table=table) }}">Add the first one.</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Café database</h1>
+<p class="summary"><strong>{{ total }} tables</strong> in this database, shown below numbered 1 to {{ total }}. Open any table to view, add, edit or delete its records.</p>
+
+{% set ns = namespace(n=0) %}
+{% for group, tables in groups.items() %}
+  <section class="group">
+    <h2>{{ group }} <small>({{ tables|length }} tables)</small></h2>
+    <ul class="table-grid">
+      {% for t in tables %}
+        {% set ns.n = ns.n + 1 %}
+        <li>
+          <span class="num">{{ ns.n }}</span>
+          <a href="{{ url_for('list_rows', table=t) }}">{{ pretty(t) }}</a>
+          <span class="count">{{ counts[t] }} records</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+{% endblock %}

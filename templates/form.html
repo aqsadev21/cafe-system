@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Rose &amp; Crumb{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('list_rows', table=table) }}">← Back to {{ title|lower }}</a></p>
+<h1>{{ heading }}</h1>
+
+{% if errors.get('__all__') %}<div class="flash flash-error">{{ errors['__all__'] }}</div>{% endif %}
+
+<form method="post" action="{{ action }}" novalidate class="record-form">
+  {% for name, kind, required, opts in cols %}
+  <label>
+    {{ name|replace('_', ' ')|capitalize }}{% if required %} <span class="req">*</span>{% endif %}
+
+    {% if kind == 'bool' %}
+      <span class="checkbox"><input type="checkbox" name="{{ name }}" value="1" {% if values.get(name) %}checked{% endif %}> Yes</span>
+
+    {% elif kind == 'choice' %}
+      <select name="{{ name }}">
+        <option value="">-- choose --</option>
+        {% for c in opts.choices %}
+          <option value="{{ c }}" {% if values.get(name)|string == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+
+    {% elif kind == 'fk' %}
+      <select name="{{ name }}">
+        <option value="">-- choose --</option>
+        {% for id, label in fk_options[name] %}
+          <option value="{{ id }}" {% if values.get(name)|string == id|string %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+
+    {% elif kind == 'date' %}
+      <input type="date" name="{{ name }}" value="{{ values.get(name) or '' }}">
+
+    {% elif kind == 'datetime' %}
+      <input type="datetime-local" name="{{ name }}" value="{{ values.get(name) or '' }}">
+
+    {% elif kind == 'int' or kind == 'real' %}
+      <input type="text" name="{{ name }}" inputmode="decimal" value="{{ values.get(name) if values.get(name) is not none else '' }}">
+
+    {% else %}
+      <input type="text" name="{{ name }}" maxlength="{{ opts.max }}" value="{{ values.get(name) if values.get(name) is not none else '' }}">
+    {% endif %}
+
+    {% if errors.get(name) %}<span class="error">{{ errors[name] }}</span>{% endif %}
+  </label>
+  {% endfor %}
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="{{ url_for('list_rows', table=table) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
